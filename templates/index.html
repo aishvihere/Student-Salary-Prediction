@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Salary Predictor</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 460px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 28px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #111;
+      margin-bottom: 18px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus { border-color: #6366f1; }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #6366f1;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #4f46e5; }
+    .result {
+      margin-top: 24px;
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 18px 20px;
+      text-align: center;
+    }
+    .result .label { font-size: 12px; color: #16a34a; font-weight: 500; margin-bottom: 4px; }
+    .result .value { font-size: 26px; font-weight: 700; color: #15803d; }
+    .error {
+      margin-top: 20px;
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: #dc2626;
+    }
+    .hint { font-size: 11px; color: #9ca3af; margin-top: -14px; margin-bottom: 18px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>💼 Salary Predictor</h1>
+    <p class="subtitle">GradientBoosting model — enter your profile details below</p>
+
+    <form action="/predict" method="POST">
+
+      <label>Number of Projects</label>
+      <input type="number" name="projects" min="0" max="50"
+             value="{{ form_data.projects if form_data else '' }}"
+             placeholder="e.g. 4" required/>
+
+      <label>Resume Score <span style="font-weight:400;color:#9ca3af">(0–100)</span></label>
+      <input type="number" name="resume_score" min="0" max="100" step="0.1"
+             value="{{ form_data.resume_score if form_data else '' }}"
+             placeholder="e.g. 78" required/>
+
+      <label>Skill Score <span style="font-weight:400;color:#9ca3af">(0–100)</span></label>
+      <input type="number" name="skill_score" min="0" max="100" step="0.1"
+             value="{{ form_data.skill_score if form_data else '' }}"
+             placeholder="e.g. 85" required/>
+
+      <label>Company Type</label>
+      <select name="company_type" required>
+        <option value="" disabled selected>Select company type</option>
+        {% for ct in company_types %}
+          <option value="{{ ct }}"
+            {% if form_data and form_data.company_type == ct %}selected{% endif %}>
+            {{ ct }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <button type="submit">Predict Salary</button>
+    </form>
+
+    {% if prediction %}
+    <div class="result">
+      <div class="label">Predicted Salary</div>
+      <div class="value">{{ prediction }}</div>
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="error">⚠️ {{ error }}</div>
+    {% endif %}
+  </div>
+</body>
+</html>
